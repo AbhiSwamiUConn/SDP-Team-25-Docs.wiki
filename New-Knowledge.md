@@ -46,8 +46,3 @@ I had previous experience with using and deploying to AWS, but I learned many sp
 - AWS Lambda Developer Guide, "Using Lambda with Amazon S3": https://docs.aws.amazon.com/lambda/latest/dg/with-s3.html
 - AWS SAM Developer Guide: https://docs.aws.amazon.com/serverless-application-model/
 
-### Testing with pytest
-
-I learned to write fixtures that generate synthetic PDFs with known tables, so tests never need confidential TE data, and to use a fake OCR engine so the suite runs in seconds without PaddleOCR installed.
-
-- pytest documentation, "How to use fixtures": https://docs.pytest.org/en/stable/how-to/fixtures.html
