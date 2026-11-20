@@ -6,7 +6,7 @@
 4. [[Decision Matrices]]
 5. [[Getting Started]]
 6. [[CI CD and Testing]]
-7. [[AWS Deployment - OCR Module]]
+7. [AWS Deployment - OCR Module](AWS-Deployment---OCR-Module)
 8. [[Broader Impacts]]
 9. [[New Knowledge]]
 10. [[Future Work]]
