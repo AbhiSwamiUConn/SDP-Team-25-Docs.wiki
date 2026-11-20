@@ -1,4 +1,4 @@
-## Future Work: OCR Module
+## OCR Module
 
 Several pieces of the OCR module are still open for the end of the semester and in the spring.
 
