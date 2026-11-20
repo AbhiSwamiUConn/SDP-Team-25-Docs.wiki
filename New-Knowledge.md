@@ -12,6 +12,8 @@ Most of this project used tools I had not worked with before. Below is what I le
 
 The biggest new skill was understanding a large, undocumented codebase written by another team. The POC's extraction logic was spread across five files, and one named `test_extraction_ocr.py` turned out to be the main OCR engine, not a test. I learned to trace a PDF through the code by following the call chain from `process_extraction` and noting what each function read and returned. I also learned to trust the code over the documentation, which described an older pipeline. Parity tests running the old and new code side by side were the most reliable proof that the port was correct.
 
+
+
 ### PDF processing with PyMuPDF and pdf2image
 
 I learned that a PDF page can contain real text, images, or both, and that this decides whether OCR is needed at all. PyMuPDF reads text spans with their positions, and pdf2image (built on Poppler) renders pages to images. I also learned about coordinate systems: PDF points are 1/72 of an inch, so converting a pixel position at a given DPI to points means multiplying by 72 and dividing by the DPI.
@@ -78,3 +80,27 @@ Resolving this problem taught me why simply starting an application is not enoug
 
 I also learned the importance of documenting errors and their solutions so future developers can avoid repeating the same problems. These experiences will help me approach future development tasks more systematically, particularly when working with cloud infrastructure and containerized applications.
 
+## Anderson
+
+## Containerizing the OCR Module for AWS
+
+My main contribution was taking the OCR module from TE Connectivity’s proof of concept and packaging it so it could run on AWS. One of the first things I learned was how much an application can depend on the computer where it was originally developed. On the original machine, the Python packages, tools for processing PDFs, and OCR model files were already available. When I started building the container, I had to figure out which of those pieces the module actually needed and how to include them so someone else could run it.
+
+I learned this by writing the Dockerfile, building the image, and running the OCR service locally. I started with a Python 3.12 image and added the packages the module needed, including Poppler for converting PDF pages into images that the OCR engine could read. I also built the image for linux/amd64 to match our AWS deployment environment. Testing it locally gave me a starting point for troubleshooting. If the same image worked on my computer but failed on AWS, I could look at what had changed between the two environments.
+
+## Finding and Including the PaddleOCR Models
+
+One part I had to figure out was where the original proof of concept got its OCR models. Installing PaddleOCR gave the container the software to run OCR, but the model files it needed were a separate dependency. I found the models that the original application had been using in its local cache. One was a text detection model that located text on the page, and the other was an English text recognition model that read the characters in those locations. On a BOM, the first model might locate a part number on a row, while the second reads the letters and digits that make up that number.
+
+Once I found those files, I added them to the container image so the module could start with the models it needed. This mattered for AWS because a newly deployed container would have no access to the cache on the original developer’s computer. Including the models also meant the first OCR request would not have to wait for a model download. What I took away from this was that, when I package a machine-learning application, I need to account for the files the code loads at runtime along with the code itself.
+
+## Learning How AWS Deployment Works
+
+Deploying the module helped me understand how Docker, Amazon Elastic Container Registry (ECR), and Amazon Elastic Compute Cloud (EC2) fit together. I learned the deployment process by following the image from my local build to the running service. ECR gave us a place to store the image I built. The EC2 instance could then pull that image and run the OCR container. Working through those steps made it easier for me to figure out where to look when something went wrong. If the instance could not retrieve the image, I would check its access to ECR. If it pulled the image and the service started, I could move on to checking the application itself.
+
+One experience that stuck with me was seeing the API return a healthy response while PaddleOCR still had trouble initializing its models because of a directory permission issue. The health check told us the service could answer a request. It took an actual OCR request to discover whether the process inside the container could access the files it needed. That changed how I think about testing a deployment. For this module, the test that matters is sending in a sample BOM and checking whether the deployed service can return the part numbers on the page.
+
+Resources for repeating these steps
+- [Docker documentation — Building images](https://docs.docker.com/get-started/docker-concepts/building-images/)
+- [PaddleOCR documentation](https://paddlepaddle.github.io/PaddleOCR/)
+- [Amazon ECR documentation — Pushing a Docker image](https://docs.aws.amazon.com/AmazonECR/latest/userguide/docker-push-ecr-image.html)
