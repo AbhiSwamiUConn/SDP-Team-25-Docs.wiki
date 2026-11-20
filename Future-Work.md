@@ -11,10 +11,10 @@ Several pieces of the OCR module are still open for the end of the semester and 
 
 ## Cloud Deployment and Future Improvements — Kaike Neves
 
-One of our next steps is moving the OCR module deployment to a UConn-managed AWS environment, as preferred by our sponsor. Although we successfully deployed the OCR container to EC2 using a personal AWS account, future development should take place in an approved environment where the team can continue testing and managing the infrastructure.
+One of our next steps is transitioning the OCR module to a UConn-managed AWS environment, as preferred by our sponsor. Although we successfully deployed the container to EC2 using a personal AWS account as an initial proof of concept, future deployment work should take place in an approved environment that the team can manage and continue using next semester.
 
-Another important improvement is making the deployment process more reproducible. During our initial deployment, we encountered issues involving AWS authentication, Docker build contexts, and file permissions required by PaddleOCR. These problems showed us the importance of having consistent configuration files and documenting the steps needed to build and deploy the application.
+Another important goal is making the deployment process more consistent and reproducible. During our initial deployment, we encountered issues involving AWS authentication, Docker build contexts, and file permissions required by PaddleOCR. These experiences demonstrated the importance of maintaining clear deployment instructions and ensuring that configuration changes are incorporated into the Docker image rather than applied manually to running containers.
 
-Moving forward, we plan to improve the Docker configuration, automate parts of the deployment process through CI/CD, and validate OCR extraction using approved test documents in AWS. We also need to verify that the deployed module can communicate with Semantic Anchor once integration is completed.
+Moving forward, we plan to improve the deployment workflow by automating image builds and releases through CI/CD, establishing the necessary cloud infrastructure in the UConn AWS account, and configuring communication between OCR and Semantic Anchor once integration is ready. We also intend to improve monitoring and logging to make deployment issues easier to identify and troubleshoot.
 
-These improvements will help make the modules easier to deploy, test, and maintain as the project continues into next semester.
+These improvements will help ensure that the modules can be reliably deployed, maintained, and expanded as the project continues into the spring semester.
