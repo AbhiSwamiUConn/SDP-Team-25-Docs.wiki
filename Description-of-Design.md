@@ -1,3 +1,4 @@
+
 # Description of Design
 
 ## What we are building
@@ -20,21 +21,21 @@ The two modules never import each other. The only thing they share is a versione
 
 Each module is built in three layers:
 
-1. **Core library.** Plain Python with no web framework. For the Extract module, this is the `Extractor` class: you give it PDF bytes or a file path and an optional list of pages, and it returns a dictionary. All the real logic lives here, and this is what the tests exercise.
-2. **Thin wrappers.** A command-line interface (`python -m ocr_extract file.pdf`), an HTTP API built with FastAPI (`POST /v1/extract`), and an AWS Lambda handler. Each wrapper is under about 110 lines. They only translate between their input format and the library call.
-3. **Deployment.** A Docker image and an AWS SAM template that create an S3 bucket and a Lambda function. When a PDF is uploaded to the `incoming/` folder of the bucket, the Lambda runs the extraction and writes the JSON result to `results/`.
+1. **Core library.** Plain Python with no web framework. For the Extract module, this is the `Extractor` class: it takes a PDF and optional page list and returns a dictionary. All the real logic, and all the tests, live here.
+2. **Thin wrappers.** An AWS Lambda handler, which is the production entry point, and a command-line interface (`python -m ocr_extract file.pdf`) for local runs. A small FastAPI server is also included, but only for local testing without AWS. Each wrapper is under about 110 lines and only translates between its input format and the library call.
+3. **Deployment.** A Docker image and an AWS SAM template that create an S3 bucket and a Lambda function. When a PDF is uploaded to the `incoming/` folder of the bucket, the Lambda runs the extraction and writes the JSON result to `results/`. We plan to put Amazon API Gateway in front of this as the public API. OCR on a scanned document can take longer than API Gateway will wait, so the API will be asynchronous: one request returns a job id and an upload link, and a second fetches the result when ready.
 
 The sponsor has not yet decided how modules will be hosted, so keeping the logic in a library lets that choice change without touching the extraction code. Moving to ECS containers instead of Lambda would only need a new wrapper.
 
 ## Configuration instead of hard-coded values
 
-The POC had dozens of numbers written directly into the code, such as the OCR acceptance threshold of 0.5, the retry threshold of 0.82, render resolutions of 200, 300 and 400 DPI, and many OpenCV parameters. We moved every one of these into a typed configuration object, `ExtractionConfig`, and kept the POC's values as the defaults. Settings can be overridden per call, through an environment variable, or through a JSON file. Unknown fields and wrong types are rejected with a clear error, so a typo in a setting cannot silently change behavior.
+The POC had dozens of numbers written into the code, such as OCR thresholds, render resolutions and OpenCV parameters. We moved all of them into a typed configuration object, `ExtractionConfig`, with the POC's values as defaults. Settings can be overridden per call or through an environment variable, and unknown fields or wrong types are rejected, so a typo cannot silently change behavior.
 
 ## Failing safely
 
-In our design, each page and each layout candidate is processed inside its own error boundary. A failure is recorded as a structured error (stage, error type and message), and processing continues with the next page. The result has a `status` of `ok`, `partial` or `failed`, so the caller knows whether to trust it. Cells that could not be read confidently are flagged with `low_confidence: true` rather than silently accepted, because the sponsor was clear that the output has to be trustworthy.
+Each page and layout candidate is processed inside its own error boundary. A failure is recorded as a structured error and processing continues with the next page. The result has a `status` of `ok`, `partial` or `failed`, and cells that could not be read confidently are flagged `low_confidence: true` rather than silently accepted, because the sponsor needs output they can trust.
 
 ## What stays out of the Extract module
 
-The POC mixed reading text with interpreting it: the same function that recognized a cell also classified its row as a header or product row, and sometimes called a local LLM to settle ambiguous cases. We removed all of that. The Extract module does not import the language model, the database or the schema code. Interpretation now lives in the semantic anchor module, keeping a clean boundary between "what does the page say" and "what does it mean."
+The POC mixed reading text with interpreting it: the function that recognized a cell also classified its row, sometimes calling a local LLM. We removed all of that. The Extract module does not import the LLM, the database or the schema code. Interpretation lives in the semantic anchor module, separating "what does the page say" from "what does it mean."
 
