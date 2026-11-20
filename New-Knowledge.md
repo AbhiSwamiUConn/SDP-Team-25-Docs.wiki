@@ -1,6 +1,6 @@
 Each team member describes the tools and skills they learned on this project, how they learned them, and the resources that helped. Sections are owned individually (see Documentation Ownership).
 
-**Jump to:** [Divya](#divya) · [Someone else](#member-b) · [Someone else2](#member-c)
+**Jump to:** [Divya](#divya) · [Kaike](#kaike) · [Someone else2](#member-c)
 
 ---
 
@@ -43,4 +43,38 @@ I had previous experience with using and deploying to AWS, but I learned many sp
 
 - AWS Lambda Developer Guide, "Using Lambda with Amazon S3": https://docs.aws.amazon.com/lambda/latest/dg/with-s3.html
 - AWS SAM Developer Guide: https://docs.aws.amazon.com/serverless-application-model/
+
+---
+
+## Kaike
+
+Throughout this semester, I gained experience with several technologies and development practices while working on the modularization of TE Connectivity's existing proof-of-concept application. My main responsibilities involved Docker containerization, AWS deployment, and researching how to make the OCR module independently executable. Much of this knowledge came from hands-on development, troubleshooting errors, and testing different configurations.
+
+### Docker and Containerization
+
+One of the most important skills I developed was building and managing Docker containers. Although I had some familiarity with Docker, this project gave me more practical experience creating an image with complex dependencies and configuring it to run independently.
+
+I learned how Dockerfiles define the runtime environment, how images differ from running containers, and how to build images for a specific processor architecture. I also gained experience managing OCR model files during builds and understanding how file permissions affect applications inside containers.
+
+When the OCR module encountered dependency and permission issues, I learned how to investigate them using Docker logs, container inspection commands, and changes to the Dockerfile.
+
+**Helpful resource:** [[Docker Documentation — Building Images](https://docs.docker.com/get-started/docker-concepts/building-images/)](https://docs.docker.com/get-started/docker-concepts/building-images/)
+
+### AWS Cloud Deployment
+
+Another major area of learning was deploying applications using Amazon Web Services. Before this project, I had experience working with AWS services, but I had not independently deployed a containerized OCR application through ECR and EC2.
+
+I learned how Amazon Elastic Container Registry stores Docker images and how EC2 instances can retrieve and execute those images. I also gained experience configuring AWS CLI profiles, authenticating with ECR, and using IAM roles to provide instances with the necessary permissions.
+
+A particularly useful part of this process was learning to distinguish infrastructure problems from application problems. We first tested the AWS environment with a basic Nginx container before deploying the more complex OCR application.
+
+**Helpful resources:** [[Amazon ECR — Pushing Docker Images](https://docs.aws.amazon.com/AmazonECR/latest/userguide/docker-push-ecr-image.html)](https://docs.aws.amazon.com/AmazonECR/latest/userguide/docker-push-ecr-image.html) and [[AWS Systems Manager Session Manager](https://docs.aws.amazon.com/systems-manager/latest/userguide/session-manager.html)](https://docs.aws.amazon.com/systems-manager/latest/userguide/session-manager.html)
+
+### Troubleshooting and Deployment Validation
+
+This project also helped me develop a better understanding of software troubleshooting and validation. During our AWS deployment, the OCR container successfully started and returned a healthy API response, but PaddleOCR model initialization initially failed because of a directory permission issue.
+
+Resolving this problem taught me why simply starting an application is not enough to confirm that all its functionality works. Different components need to be verified individually, especially when an application depends on machine-learning models and external libraries.
+
+I also learned the importance of documenting errors and their solutions so future developers can avoid repeating the same problems. These experiences will help me approach future development tasks more systematically, particularly when working with cloud infrastructure and containerized applications.
 
