@@ -1,96 +1,63 @@
-# AWS Infrastructure Setup — Anderson Da Silva
+## AWS Infrastructure Setup — Anderson Da Silva
 
-## Overview
+We tested the OCR deployment in a personal AWS account. Amazon Elastic Compute Cloud (EC2) ran the container, Amazon Elastic Container Registry (ECR) stored the Docker image, and AWS Identity and Access Management (IAM) controlled access. Following sponsor feedback, the team plans to recreate this setup in a UConn-managed AWS account.
 
-Before deploying the OCR module to Amazon Web Services (AWS), our team configured three services to support the containerized application. Amazon Elastic Compute Cloud (EC2) provides the virtual machine that runs the application. Amazon Elastic Container Registry (ECR) stores the Docker image in a private repository. AWS Identity and Access Management (IAM) controls which resources the instance can access.
+### EC2 Instance Configuration
 
-We used a personal AWS account for the first deployment to demonstrate the infrastructure workflow. Following sponsor feedback, the team plans to continue development in a UConn-managed AWS account. The configuration below serves as a reference for recreating the environment in that account.
-
-## EC2 Instance Configuration
-
-For the initial deployment, we created an EC2 instance named `team25-ocr-test` in the `us-east-2` (Ohio) region. We selected Amazon Linux 2023 with an x86-64 architecture to match the OCR Docker image, which we built for `linux/amd64`. Docker runs on the host, while the image packages the OCR application and its dependencies.
-
-| Setting | Configuration |
+| Setting | Initial configuration |
 | --- | --- |
 | Instance name | `team25-ocr-test` |
-| Operating system | Amazon Linux 2023 |
-| Architecture | x86-64 |
-| Instance type | `m7i-flex.large` |
-| Memory | 8 GiB |
-| Storage | 40 GiB gp3 EBS volume |
 | Region | `us-east-2` (Ohio) |
+| Operating system | Amazon Linux 2023 |
+| Architecture | x86-64, matching the `linux/amd64` Docker image |
+| Instance type | `m7i-flex.large` with 8 GiB of memory |
+| Storage | 40 GiB gp3 EBS volume |
 | Remote access | AWS Systems Manager Session Manager |
 
-We selected the instance with the memory requirements of PaddleOCR and its supporting libraries in mind. When moving to the UConn-managed account, the team should measure peak memory use, disk use, and processing time during actual BOM extraction. Those measurements will help determine whether to keep the same instance type and storage allocation.
+We selected the memory and storage with PaddleOCR and its model files in mind. Before choosing the final instance size for UConn, the team should measure peak memory use, disk use, and processing time during a representative BOM extraction.
 
-## IAM Roles and Permissions
+### IAM Permissions
 
-We created an IAM role named `team25-ocr-ec2-role` and assigned it to the EC2 instance through an instance profile. This allowed the instance to use AWS services through its role without requiring anyone to store long-lived AWS access keys on the server or in the application's configuration files.
+We attached the IAM role `team25-ocr-ec2-role` to the instance through an instance profile. The role used two AWS-managed policies:
 
-The role included two AWS-managed policies.
-
-| IAM policy | Purpose |
+| Policy | Purpose |
 | --- | --- |
-| `AmazonSSMManagedInstanceCore` | Allows the instance to communicate with AWS Systems Manager for remote management. |
-| `AmazonEC2ContainerRegistryPullOnly` | Allows the instance to authenticate to ECR and download container images. |
+| `AmazonSSMManagedInstanceCore` | Lets the instance communicate with Systems Manager for remote access. |
+| `AmazonEC2ContainerRegistryPullOnly` | Lets the instance authenticate to ECR and pull container images. |
 
-The EC2 instance needs to pull images to run the application. An authorized developer or deployment identity handles publishing new images to ECR. Keeping those responsibilities separate allows the instance to retrieve the OCR image without giving it permission to upload images or delete repository contents.
+The instance used this role to retrieve images without storing AWS access keys on the server. A separate authorized identity handled publishing images to ECR.
 
-## Networking and Security Groups
+### Networking and API Access
 
-We launched the instance in a default subnet within the account's default Virtual Private Cloud (VPC). The subnet provided outbound internet connectivity, and the instance had a public IPv4 address. This setup allowed the instance to reach AWS services and download dependencies during the initial test.
+The instance used a default subnet in the account’s default Virtual Private Cloud (VPC). A public IPv4 address and outbound internet connectivity allowed it to reach AWS services and download dependencies. Its security group, `team25-ocr-sg`, had no inbound rules. We used Session Manager for remote access, so SSH port `22` stayed closed.
 
-We created a dedicated security group named `team25-ocr-sg` with no inbound rules. Outbound connectivity remained available so the instance could communicate with ECR and Systems Manager. With no inbound rule for SSH, port `22` remained closed to incoming internet connections.
+Docker published the OCR API on `127.0.0.1`, which allowed testing from the EC2 host. Before integrating modules running on other hosts, the team should establish a private connection or internal endpoint for those callers.
 
-We also configured Docker to bind the OCR container's published port to `127.0.0.1` on the EC2 host. This allowed us to test the API from a terminal session on the instance while keeping it off the public network. If other modules need to call the API from outside the instance, the team will need to determine how those modules should reach it, such as through a private network connection or an internal service endpoint.
+### Connecting and Installing Docker
 
-## Accessing EC2 Through Session Manager
+1. Open the **EC2** console in `us-east-2` and select **Instances**.
+2. Select `team25-ocr-test`, then choose **Connect** → **Session Manager** → **Connect**.
+3. In the instance terminal, install Docker, start it, and enable it on boot:
 
-We used AWS Systems Manager Session Manager to open a terminal on the instance. This allowed authorized team members to manage the server through the AWS console without distributing SSH keys or opening an inbound SSH port.
+   ```bash
+   sudo dnf install -y docker
+   sudo systemctl enable --now docker
+   ```
 
-To open a session:
+4. Verify that Docker is installed and its service responds:
 
-1. Open the **EC2** console and select the `us-east-2` region.
-2. Choose **Instances** and select the running `team25-ocr-test` instance.
-3. Choose **Connect**.
-4. Open the **Session Manager** tab and choose **Connect** to start a terminal session.
+   ```bash
+   sudo docker --version
+   sudo docker ps
+   ```
 
-### Installing and Verifying Docker
+   An empty container list is expected before the first container starts.
 
-During the initial deployment, we installed Docker on the Amazon Linux 2023 instance and enabled it as a system service.
+### Infrastructure Verification and Handoff
 
-```bash
-sudo dnf install -y docker
-sudo systemctl enable --now docker
-```
+Before deploying OCR, we used the instance role to authenticate to ECR, pulled an Nginx image from the private repository, started the container, and confirmed an HTTP response from the EC2 host. This verified the image pull and Docker runtime independently of PaddleOCR.
 
-We then verified the installation and checked that the Docker service was responding.
-
-```bash
-sudo docker --version
-sudo docker ps
-```
-
-The first command displays the installed Docker version. The second lists running containers. On a new instance, `sudo docker ps` can return an empty table because no containers have started yet. If it returns the table successfully, the Docker client has reached the running service.
-
-## Infrastructure Verification and Future Considerations
-
-### Verifying the Infrastructure with Nginx
-
-Before deploying the OCR application, we tested the infrastructure with a standard Nginx image stored in the private ECR repository. From the EC2 instance, we authenticated to ECR using the assigned IAM role, pulled the image, started the container, and confirmed that it served an HTTP response.
-
-Using Nginx gave us a way to verify the deployment one piece at a time. Once the instance could retrieve a private image and serve a response from a running container, we had a working reference for troubleshooting the OCR deployment. For example, if the OCR container started but failed while loading a model, we could investigate the model files and permissions with the ECR image pull and basic Docker setup already verified.
-
-### Moving to the UConn-Managed AWS Account
-
-The personal-account deployment established a reference configuration for the next stage of the project. When recreating it in the UConn-managed account, the team should review:
-
-- **Network access.** Determine which applications need to reach the OCR API and how they will connect privately.
-- **Resource use.** Measure memory consumption, disk use, and processing time with representative BOM documents.
-- **Operating costs.** Use the workload measurements to evaluate the instance size, storage allocation, and how long the instance needs to run.
-- **Reproducibility.** Record the configuration used in the UConn account so future team members can recreate and verify the environment.
-
-Once the infrastructure is in place, the remaining deployment steps are to publish the OCR image to ECR, start the application container on EC2, and verify its functionality with a document extraction request. The following section covers those procedures.
+When recreating the environment in the UConn-managed account, repeat the Nginx test first. Then publish the OCR image, start the application container, and submit a sample BOM to verify model loading and document extraction. Use that workload to review instance sizing and operating costs.
 
 # AWS Deployment — OCR Module
 
