@@ -104,3 +104,23 @@ Resources for repeating these steps
 - [Docker documentation — Building images](https://docs.docker.com/get-started/docker-concepts/building-images/)
 - [PaddleOCR documentation](https://paddlepaddle.github.io/PaddleOCR/)
 - [Amazon ECR documentation — Pushing a Docker image](https://docs.aws.amazon.com/AmazonECR/latest/userguide/docker-push-ecr-image.html)
+
+## Abhinav
+
+Refactoring the OCR module required learning tools for documentation, file handling, containerization, and Windows automation. 
+
+## GitHub Wikis
+
+I learned to organize technical documentation in **GitHub Wikis** using Markdown, page links, headings, and tables. Separating design decisions, testing, and learning notes makes information easier to find and update. I developed this skill while creating and revising these pages. GitHub's Wiki documentation is a useful reference for editing and navigation.
+
+## MOVEit file delivery
+
+I learned to use **MOVEit** for sponsor-managed file transfers. This also emphasized checking recipients, following approved storage procedures, and recognizing that permission to receive a file is not necessarily permission to publish it. The Wiki documents the project without including restricted files or model assets.
+
+## Docker
+
+Looking at the orignal application taught me how **Dockerfiles, images, containers, and build contexts** work together. The OCR image packages the Python service, system dependencies, and authorized local model files separately from the original application. I learned the roles of `docker build`, `docker run`, `docker logs`, and container health checks when preparing and inspecting a service. A successful startup or `/health` response confirms availability, not recognition accuracy. The OCR image targets Linux AMD64 and runs under a non-root account.
+
+## PowerShell scripts
+
+I learned how **PowerShell scripts** automate tasks on the original application's Windows host. The existing `.ps1` files show parameter validation, path handling, error handling, and commands for dependency installation, startup, shutdown, and status checks. `Install-PSAiDependencies.ps1`, `Start-PSAiServer.ps1`, and `Get-PSAiServerStatus.ps1` are examples of those responsibilities. Understanding their roles helped distinguish host-level administration from the independently containerized OCR service. 
