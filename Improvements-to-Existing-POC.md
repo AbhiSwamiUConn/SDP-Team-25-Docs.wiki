@@ -1,5 +1,3 @@
-# Improvements to the Existing POC
-
 ## Overview
 
 During our work on the Smart Tooling Changeover Assistant (STCA), we identified several problems in the original proof-of-concept application.
