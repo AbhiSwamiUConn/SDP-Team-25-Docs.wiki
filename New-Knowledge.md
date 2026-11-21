@@ -1,6 +1,6 @@
 Each team member describes the tools and skills they learned on this project, how they learned them, and the resources that helped. Sections are owned individually (see Documentation Ownership).
 
-**Jump to:** [Divya](#divya) · [Kaike](#kaike) · [Someone else2](#member-c)
+**Jump to:** [Divya](#divya) · [Kaike](#kaike) · [Anderson](#anderson)  · [Abhinav](#abhinav)
 
 ---
 
