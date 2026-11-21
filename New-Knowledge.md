@@ -125,91 +125,38 @@ Looking at the orignal application taught me how **Dockerfiles, images, containe
 
 I learned how **PowerShell scripts** automate tasks on the original application's Windows host. The existing `.ps1` files show parameter validation, path handling, error handling, and commands for dependency installation, startup, shutdown, and status checks. `Install-PSAiDependencies.ps1`, `Start-PSAiServer.ps1`, and `Get-PSAiServerStatus.ps1` are examples of those responsibilities. Understanding their roles helped distinguish host-level administration from the independently containerized OCR service. 
 
-
 ## Meghana
-
-Throughout this semester, we learned more about how the original Smart Tooling Changeover Assistant (STCA) works and how to improve its extraction process. Our main focus was understanding the existing code, identifying problems with different PDF drawings, and making changes to improve the results. We also gained experience with testing, debugging, and working with different document formats.
 
 ### Understanding and Debugging Existing Code
 
-One of the biggest things we learned was how to understand and modify an existing codebase. Unlike projects where we write everything from scratch, the STCA application already had several Python files responsible for extracting text, detecting tables, recognizing part numbers, and comparing components.
+I learned how to understand and modify an existing codebase instead of building an application from scratch. Since the STCA application already had several Python files, I had to understand how the extraction, validation, and comparison functions worked together before making changes.
 
-We learned how these files worked together by following the extraction process and checking what each function returned. When something went wrong, we had to figure out which part of the code caused the problem. For example, if a quantity appeared under the wrong production part number, we needed to check whether the issue came from reading the PDF, recognizing the header, or mapping the quantity column.
+I also learned how to trace errors through different files and identify what was causing incorrect results. This helped me become more comfortable debugging larger applications.
 
-This taught us that debugging is not just about fixing an error. It is also about understanding why the error happened and making sure the solution does not affect other parts of the application.
+### PDF Extraction and Image Processing
 
-### PDF Text Extraction
+I learned more about how PDF extraction works using PyMuPDF and OpenCV. I explored how text positions can help identify table rows and columns, especially when table borders are missing or unclear.
 
-We learned that PDF files can store information in different ways. Some PDFs contain text that can be selected and copied, while others contain scanned images. This affects how the application reads information from the document.
+I also learned how image processing techniques such as thresholding and contrast adjustment can improve the detection of text and table lines. This helped me understand why different PDF layouts may require different extraction methods.
 
-We explored how PyMuPDF can extract text along with its position on the page. This was useful because some BOM drawings had incomplete or unclear table borders. Instead of relying only on detecting the table lines, we learned how the positions of the text could help identify which values belonged in the same row or column.
+Resources: [[PyMuPDF Documentation](https://pymupdf.readthedocs.io/)](https://pymupdf.readthedocs.io/) and [[OpenCV Tutorials](https://docs.opencv.org/4.x/d6/d00/tutorial_py_root.html)](https://docs.opencv.org/4.x/d6/d00/tutorial_py_root.html)
 
-We also learned that the order in which text is stored in a PDF may be different from how it appears on the page. This helped us understand why extracting text alone is not always enough to correctly reconstruct a table.
+### Schema Inference and Data Validation
 
-Helpful resource: [[PyMuPDF Documentation](https://pymupdf.readthedocs.io/)](https://pymupdf.readthedocs.io/)
+I learned how the application identifies part numbers, quantities, and other information from extracted tables. I also understood why column positions are important when matching quantities to production configurations.
 
-### Image Processing with OpenCV
+Another important lesson was that missing information should not always be guessed. I learned how validation rules help prevent incorrect quantities, missing identifiers, and duplicate components from affecting the final comparison.
 
-Another area we learned about was image processing. The original application uses OpenCV to identify table borders and other features in PDF drawings. While testing different documents, we noticed that light borders, unclear text, and low image quality could affect extraction.
+### Testing and Debugging
 
-We learned about techniques such as image thresholding, contrast adjustment, and detecting lines. For example, thresholding converts an image into black and white, which can make certain features easier to identify. However, if a table border is too light, it might disappear during this process.
+I gained experience writing and running regression tests using pytest. I learned why testing is important after making code changes, especially when different functions depend on each other.
 
-We explored how different image processing methods could help preserve these details. We also learned why increasing the image resolution can sometimes help OCR recognize smaller part numbers.
+I also learned how to use Docker to run a separate test version of the application. This allowed me to make changes and test them without affecting the original application.
 
-This gave us a better understanding of how image quality affects the information extracted from a document.
+Resources: [[pytest Documentation](https://docs.pytest.org/en/stable/)](https://docs.pytest.org/en/stable/) and [[Docker Compose Documentation](https://docs.docker.com/compose/)](https://docs.docker.com/compose/)
 
-Helpful resources: [[OpenCV Image Thresholding](https://docs.opencv.org/4.x/d7/d4d/tutorial_py_thresholding.html)](https://docs.opencv.org/4.x/d7/d4d/tutorial_py_thresholding.html) and [[OpenCV Morphological Transformations](https://docs.opencv.org/4.x/d9/d61/tutorial_py_morphological_ops.html)](https://docs.opencv.org/4.x/d9/d61/tutorial_py_morphological_ops.html)
+### Lessons Learned
 
-### Schema Inference and Quantity Mapping
+One of the biggest things I learned was that extracting text correctly does not always mean the application understands the information correctly. Some PDF drawings contain missing headers, unclear annotations, or unusual table layouts.
 
-We also learned about schema inference, which is the process of identifying what different parts of a table represent. For example, when the application extracts a number from a PDF, it needs to determine whether that number represents an item number, part number, or quantity.
-
-We learned how the application uses column headers, text positions, and patterns to identify these fields. One problem we encountered was that quantities could be assigned to the wrong production configuration when a header was missing or not recognized correctly.
-
-By working on this issue, we learned why the physical positions of columns are important and why missing information should not always be guessed. Sometimes it is better to preserve an unknown column and allow the user to review it.
-
-This also helped us better understand the purpose of our semantic anchoring module, which is responsible for interpreting extracted information rather than simply reading text from the PDF.
-
-### Data Validation and Component Comparison
-
-We gained a better understanding of why data validation is important when working with extracted information. Even when the application successfully reads a value, that does not always mean the value is correct or ready to be used.
-
-For example, we learned why quantities should be checked before converting them into integers. We also found that some BOM drawings do not include component descriptions, which means the application should not automatically assume that those rows are incomplete.
-
-Another important concept we learned was how components are matched across different production configurations. We found that item numbers are not always reliable identifiers because the same component can appear under different item numbers in different tables.
-
-This helped us understand why complete component part numbers are more useful for matching and comparing components.
-
-### Regression Testing
-
-We learned how regression testing helps make sure that changes to the code do not create new problems. Since the application contains several connected functions, fixing one issue could accidentally affect something that was already working.
-
-For example, changing the rules for recognizing part numbers might help the application identify more valid formats, but it could also cause unrelated numbers to be recognized incorrectly.
-
-We learned how to write and run tests using pytest and how to repeat extraction tests using PDFs that we had already checked. This allowed us to compare results before and after making changes.
-
-We also learned that passing automated tests does not necessarily mean the entire application is error free. Testing with different PDF layouts is still important because documents can contain unexpected formats.
-
-Helpful resource: [[pytest Documentation](https://docs.pytest.org/en/stable/)](https://docs.pytest.org/en/stable/)
-
-### Docker for Local Testing
-
-We also gained experience using Docker to run and test the application. We worked with a separate test version of the original STCA application so we could make changes without affecting the original code.
-
-Through this process, we learned how Docker Compose can be used to start and stop an application, how different ports allow separate versions to run, and how to rebuild a container after making changes.
-
-We also became more familiar with using terminal commands to manage the application and troubleshoot problems.
-
-This helped us understand why having a separate testing environment is useful when modifying an existing project.
-
-Helpful resource: [[Docker Compose Documentation](https://docs.docker.com/compose/)](https://docs.docker.com/compose/)
-
-### Understanding the Importance of Manual Review
-
-One important lesson we learned was that automated document extraction cannot always produce a completely accurate result.
-
-Some drawings contain unclear labels, missing headers, or annotations that are difficult to interpret. Even if the application successfully extracts the text, it might not correctly understand what the information means.
-
-We learned why it is important to show uncertain results to the user instead of automatically making assumptions. We also saw how useful it is to let users locate extracted values in the original PDF so they can verify them.
-
-This helped us understand that improving the application is not only about extracting more information. It is also about making sure the information is reliable and giving users a way to check the results before using them.
+This taught me why manual review is important and why uncertain information should be shown to users instead of automatically making assumptions.
