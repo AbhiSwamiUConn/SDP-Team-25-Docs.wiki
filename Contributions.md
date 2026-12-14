@@ -26,8 +26,8 @@ Meghana | 0 |
 
 | Section | Words |
 |---|---|
-| [Section title] | 0 |
-| [Section title] | 0 |
+| [Broader impacts] | 1608 |
+| [Se] | 0 |
 | New Knowledge | 0 |
 | **Total** | **0** |
 
