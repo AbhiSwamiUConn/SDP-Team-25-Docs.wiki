@@ -6,7 +6,7 @@ Our sponsor asked us to break the most important parts into standalone modules. 
 
 ### The service map
 
-The sponsor described the target system as four services in a row. This semester we built the OCR module, which covers Extract, and the semantic anchor module, which begins Classify.
+TE described the target system as four services in a row. This semester we built the OCR module, which covers Extract, and the semantic anchor module, which begins Classify.
 
 ```mermaid
 flowchart LR
@@ -118,8 +118,6 @@ flowchart LR
 3. **Amazon EC2.** An Amazon Linux 2023 server runs the image as a FastAPI service.
 4. **Session Manager.** We connect to the server through AWS Session Manager, so no inbound API ports are open to the internet.
 
-The sponsor has not made a final hosting decision, so this may change. AWS Lambda is an alternative that we have not built. Because the logic lives in a library, moving to Lambda would need a new wrapper but no change to the extraction or anchoring code.
-
 The OCR service is not publicly reachable yet. The next step is to put Amazon API Gateway in front of the modules as the public API. By default, API Gateway waits only about 30 seconds, and in our smoke test a single scanned page took about 45 seconds. The extraction API would therefore be asynchronous: one request returns a job id and an upload link, and a second fetches the result when it is ready.
 
 ### Configuration instead of hard-coded values
@@ -128,7 +126,7 @@ The POC had dozens of values written into the code, such as OCR thresholds, rend
 
 ### Failing safely
 
-The sponsor needs output they can trust, so both modules report problems instead of hiding them:
+TE needs output they can trust, so both modules report problems instead of hiding them:
 
 - **OCR module.** Each page and layout candidate is processed inside its own error boundary. A failure is recorded as a structured error and processing continues. The result has a status of `ok`, `partial` or `failed`, and cells that could not be read confidently are flagged `low_confidence: true`.
 - **Semantic anchor module.** The result has a status of `ok`, `partial` or `unresolved`. Column titles it does not recognize are returned in an `unmapped_titles` list so a person can review them.
