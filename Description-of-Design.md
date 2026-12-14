@@ -99,7 +99,7 @@ flowchart TB
 ```
 
 1. **Core library.** Plain Python with no web framework. The OCR module provides an `Extractor` class and the semantic anchor module provides an `Anchorer` class. Each takes its input and returns a dictionary. All the real logic lives here.
-2. **Thin wrappers.** Each module has a command-line interface for local runs and a FastAPI server for HTTP requests. The wrappers only translate between their input format and the library call.
+2. **Thin wrappers.** Each module has a FastAPI server for HTTP requests. The wrappers only translate between their input format and the library call.
 3. **Deployment.** Each module has its own Docker image that runs its FastAPI server, and both are deployed on Amazon EC2. The OCR image also includes the PaddleOCR models, so it does not need to download them when it runs.
 
 ### Where the modules run
