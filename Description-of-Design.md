@@ -90,14 +90,12 @@ flowchart TB
     end
     subgraph W["2. Thin wrappers"]
         A["FastAPI server"]
-        L["Command line"]
     end
     subgraph R["1. Core library"]
         X["Extractor or Anchorer class"]
     end
     K --> A
     A --> X
-    L --> X
 ```
 
 1. **Core library.** Plain Python with no web framework. The OCR module provides an `Extractor` class and the semantic anchor module provides an `Anchorer` class. Each takes its input and returns a dictionary. All the real logic lives here.
