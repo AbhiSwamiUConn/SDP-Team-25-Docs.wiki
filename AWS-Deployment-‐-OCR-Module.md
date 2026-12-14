@@ -1,3 +1,16 @@
+Containerization and Smoke Tests
+I packaged the OCR and Semantic Anchoring modules as separate Docker images so each can run as an API service during AWS deployment. Each image installs its module’s dependencies, runs the API as a non-root user, and includes a /health check to confirm the service has started.
+OCR image
+The OCR image includes the libraries needed to render scanned PDFs and run PaddleOCR. It also contains two models: a detection model that locates text and a recognition model that reads it. Each model requires three runtime files. During the build, Docker copies all six files into /opt/ocr-models and checks them against a SHA-256 manifest. The build fails if a file is missing or differs from its expected hash.
+
+The OCR smoke test starts the built image with external networking disabled. It verifies the six model files inside the container and checks that the API configuration points to their directories. It then submits a synthetic BOM PDF whose page is an image, forcing the module to read scanned pixels. The test checks that OCR loads its models and returns all nine expected cells with the correct text, row, and column.
+Semantic Anchoring image
+The Semantic Anchoring image runs its own API and health check. Its smoke test submits sample BOM rows to /v1/anchor and verifies that the module finds the header row. It checks these mappings: FIND NO to ITEM_NO, P/N to PART_NO, NOMENCLATURE to DESCRIPTION, and QUANTITY to QTY.
+
+A second test supplies a simulated OCR result with two possible table candidates. One contains only a title; the other contains the BOM headers and part rows. The module selects the BOM candidate, showing that it uses the table’s content when choosing which result to anchor.
+
+These tests confirm that each built container starts and handles a representative request. We will test the services together after deployment and expand coverage when we receive more complex synthetic BOMs.
+
 ## AWS Infrastructure Setup — Anderson Da Silva
 
 We tested the OCR deployment in a personal AWS account. Amazon Elastic Compute Cloud (EC2) ran the container, Amazon Elastic Container Registry (ECR) stored the Docker image, and AWS Identity and Access Management (IAM) controlled access. Following sponsor feedback, the team plans to recreate this setup in a UConn-managed AWS account.
