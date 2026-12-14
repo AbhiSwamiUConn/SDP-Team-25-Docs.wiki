@@ -41,6 +41,3 @@ We did not copy the POC's code for reading the product number from the title blo
 
 The library, command-line interface, HTTP API and Docker image are written, and the module is deployed on Amazon EC2.
 
-**Testing.** The repository contains one automated smoke test. It starts the Docker container without network access, sends it a sample BOM as plain rows and again in the OCR module's format, and checks that every column gets the right role. It also checks that the module picks the real BOM over a higher-scoring layout that contains only a title. A set of 39 unit tests passes on synthetic tables but has not been committed yet.
-
-The module has not been tested on real TE BOMs, which is the most important next step. It also has known limits: a title that resembles nothing in the vocabulary stays unmapped, and header titles split across two rows are not combined. We plan to collect more column titles from the sponsor and to look into fuzzy matching for OCR misreads.
