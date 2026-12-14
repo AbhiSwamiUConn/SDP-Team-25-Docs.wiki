@@ -8,7 +8,7 @@ Name | Total words |
 ---|---|
 Abhinav | 0 |
 Anderson | 0 |
-Divya | 0 |
+Divya | ~2773 |
 Kaike | 0 |
 Meghana | 0 |
 
@@ -33,12 +33,15 @@ Meghana | 0 |
 
 ### Divya
 
+### Member 1: Divya
+
 | Section | Words |
 |---|---|
-| [Section title] | 0 |
-| [Section title] | 0 |
-| New Knowledge | 0 |
-| **Total** | **0** |
+| Description of Design | ~888 |
+| OCR Module | ~801 |
+| Semantic Anchor Module | ~648 |
+| New Knowledge | ~436 |
+| **Total** | **~2,773** |
 
 ### Kaike
 
