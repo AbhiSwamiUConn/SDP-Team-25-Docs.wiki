@@ -28,8 +28,8 @@ Meghana | 0 |
 |---|---|
 | Broader impacts | 1608 |
 | AWS deployment | 469 |
-| New Knowledge | 0 |
-| **Total** | **0** |
+| New Knowledge | 630 |
+| **Total** | **2707** |
 
 ### Divya
 
