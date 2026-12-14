@@ -6,12 +6,12 @@ Word counts include body text only. Headings, tables, code blocks, diagrams, cap
 
 Name | Total words |
 ---|---|
-[Name] | 0 |
-[Name] | 0 |
-[Name] | 0 |
-[Name] | 0 |
-[Name] | 0 |
-| **Team total** | | **0** |
+Abhinav | 0 |
+Anderson | 0 |
+Divya | 0 |
+Kaike | 0 |
+Meghana | 0 |
+
 
 ### Abhinav
 
