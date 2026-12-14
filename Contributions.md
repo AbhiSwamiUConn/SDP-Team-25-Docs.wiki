@@ -4,16 +4,16 @@ Word counts include body text only. Headings, tables, code blocks, diagrams, cap
 
 ### Summary
 
-| Member | Name | Total words |
-|---|---|---|
-| Member 1 | [Name] | 0 |
-| Member 2 | [Name] | 0 |
-| Member 3 | [Name] | 0 |
-| Member 4 | [Name] | 0 |
-| Member 5 | [Name] | 0 |
+Name | Total words |
+---|---|
+[Name] | 0 |
+[Name] | 0 |
+[Name] | 0 |
+[Name] | 0 |
+[Name] | 0 |
 | **Team total** | | **0** |
 
-### Member 1: Abhinav
+### Abhinav
 
 | Section | Words |
 |---|---|
@@ -22,7 +22,7 @@ Word counts include body text only. Headings, tables, code blocks, diagrams, cap
 | New Knowledge | 0 |
 | **Total** | **0** |
 
-### Member 2: Anderson
+### Anderson
 
 | Section | Words |
 |---|---|
@@ -31,7 +31,7 @@ Word counts include body text only. Headings, tables, code blocks, diagrams, cap
 | New Knowledge | 0 |
 | **Total** | **0** |
 
-### Member 3: Divya
+### Divya
 
 | Section | Words |
 |---|---|
@@ -40,7 +40,7 @@ Word counts include body text only. Headings, tables, code blocks, diagrams, cap
 | New Knowledge | 0 |
 | **Total** | **0** |
 
-### Member 4: Kaike
+### Kaike
 
 | Section | Words |
 |---|---|
@@ -49,7 +49,7 @@ Word counts include body text only. Headings, tables, code blocks, diagrams, cap
 | New Knowledge | 0 |
 | **Total** | **0** |
 
-### Member 5: Meghana
+### Meghana
 
 | Section | Words |
 |---|---|
