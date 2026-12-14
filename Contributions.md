@@ -26,8 +26,8 @@ Meghana | 0 |
 
 | Section | Words |
 |---|---|
-| [Broader impacts] | 1608 |
-| [Se] | 0 |
+| Broader impacts | 1608 |
+| AWS deployment | 469 |
 | New Knowledge | 0 |
 | **Total** | **0** |
 
