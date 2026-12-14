@@ -2,13 +2,13 @@
 
 The semantic anchor module, packaged as `semantic_anchor`, works out what each column of a BOM table means. TE documents do not name columns the same way: one drawing says "QTY REQD" and another says "Quantity," and one says "P/N" where another says "Part Number." The module maps these titles to one fixed set of eight roles: `ITEM_NO`, `PART_NO`, `DESCRIPTION`, `QTY`, `MATERIAL`, `DWG_SIZE`, `REMARKS` and `REV`. Later steps can then read any supported BOM the same way.
 
-As with the OCR module, we ported the POC's logic instead of starting over. In the POC, this code was split between the schema inference file, the LLM file and the main extraction script. We pulled it into one package that imports nothing from the POC and has no required third-party dependencies.
+As with the OCR module, we ported the POC's logic instead of starting over. In the POC, this code was split between the schema inference file, the LLM file and the main extraction script. We pulled it into one package that imports nothing from the POC and whose core library has no third-party dependencies.
 
 ### The pipeline we kept
 
 For each table, the module tries up to three methods in the same order as the POC and stops at the first that works:
 
-1. **Vocabulary.** Every row is compared with a list of known column titles. A row scores one point per role found, plus 1.5 for each of part number, description and quantity. The best row is accepted as the header if it scores at least 2.0 and has at least two of the three identifier roles: part number, item number and description.
+1. **Vocabulary.** Every row is compared with a list of 44 known column titles. A row scores one point per role found, plus 1.5 for each of part number, description and quantity. The best row is accepted as the header if it scores at least 2.0 and has at least two of the three identifier roles: part number, item number and description.
 2. **Transposed table.** Some tables are turned on their side, with titles running down the first column. If no header row is found, the module checks for this layout and converts the table into normal records.
 3. **LLM fallback.** If both methods fail, a local Ollama model can be asked to find and map the header. This is optional and off by default.
 
@@ -27,7 +27,7 @@ We also kept two special cases from the POC. When a short "P/N" column appears b
 | Saves each header to a file and reuses it on later runs | No cache, so results do not depend on earlier runs |
 | Mixed into the extraction script | Separate package that reads and writes JSON |
 
-Two of these are worth explaining. First, the vocabulary is now data rather than code. Supporting a new document style means adding its titles to the configuration, for example adding "QTY" as a title for quantity, without touching the matching logic. Second, checking the LLM's answers matters because a language model can invent a title that is not on the drawing. Any title that does not match a real cell in the chosen row is thrown out.
+Two of these are worth explaining. First, the vocabulary is now data rather than code. Supporting a new document style means adding its titles to the configuration, for example adding "MENGE" as a title for quantity, without touching the matching logic. Second, checking the LLM's answers matters because a language model can invent a title that is not on the drawing. Any title that does not match a real cell in the chosen row is thrown out.
 
 ### Choosing the right layout
 
@@ -39,4 +39,8 @@ We did not copy the POC's code for reading the product number from the title blo
 
 ### Current status
 
-The library, command-line interface and HTTP API are written, and all 39 unit tests pass on synthetic tables. The module has not yet been tested on real TE BOMs, which is the most important next step. It also has known limits: a title that resembles nothing in the vocabulary stays unmapped, and header titles split across two rows are not combined. We plan to collect more column titles from the sponsor and to look into fuzzy matching for OCR misreads.
+The library, command-line interface, HTTP API and Docker image are written, and the module is deployed on Amazon EC2.
+
+**Testing.** The repository contains one automated smoke test. It starts the Docker container without network access, sends it a sample BOM as plain rows and again in the OCR module's format, and checks that every column gets the right role. It also checks that the module picks the real BOM over a higher-scoring layout that contains only a title. A set of 39 unit tests passes on synthetic tables but has not been committed yet.
+
+The module has not been tested on real TE BOMs, which is the most important next step. It also has known limits: a title that resembles nothing in the vocabulary stays unmapped, and header titles split across two rows are not combined. We plan to collect more column titles from the sponsor and to look into fuzzy matching for OCR misreads.
