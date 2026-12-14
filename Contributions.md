@@ -7,7 +7,7 @@ Word counts include body text only. Headings, tables, code blocks, diagrams, cap
 Name | Total words |
 ---|---|
 Abhinav | 0 |
-Anderson | 0 |
+Anderson | ~2707 |
 Divya | ~2773 |
 Kaike | 0 |
 Meghana | 0 |
@@ -26,10 +26,10 @@ Meghana | 0 |
 
 | Section | Words |
 |---|---|
-| Broader impacts | 1608 |
-| AWS deployment | 469 |
-| New Knowledge | 630 |
-| **Total** | **2707** |
+| Broader impacts | ~1608 |
+| AWS deployment | ~469 |
+| New Knowledge | ~630 |
+| **Total** | **~2707** |
 
 ### Divya
 
