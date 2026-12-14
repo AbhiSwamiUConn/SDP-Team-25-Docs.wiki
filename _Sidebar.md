@@ -3,6 +3,7 @@
 1. [[Home]]
 2. [[Description of Design]]
 3. [[OCR Module]]
+3. [[Semantic Anchoring Module]]
 4. [[Decision Matrices]]
 5. [[Getting Started]]
 6. [[CI CD and Testing]]
