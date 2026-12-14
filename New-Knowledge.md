@@ -41,7 +41,7 @@ I learned how API Gateway passes HTTP requests to a Lambda function, and that it
 
 ### AWS Lambda, S3 and SAM
 
-I had previous experience with using and deploying to AWS, but I learned many specific cases, such as how a Lambda function is triggered by an S3 upload, why results larger than 6 MB must be written to S3 instead of returned, and why the Lambda filesystem is read-only except for `/tmp`. That last point is why our Docker image downloads the OCR models at build time and copies them into `/tmp` on a cold start. I learned to describe the infrastructure as code with an AWS SAM template.
+I had previous experience with using and deploying to AWS, but I learned many specific cases, such as how a Lambda function is triggered by an S3 upload, why results larger than 6 MB must be written to S3 instead of returned, and why the Lambda filesystem is read-only except for `/tmp`. I learned to describe the infrastructure as code with an AWS SAM template.
 
 - AWS Lambda Developer Guide, "Using Lambda with Amazon S3": https://docs.aws.amazon.com/lambda/latest/dg/with-s3.html
 - AWS SAM Developer Guide: https://docs.aws.amazon.com/serverless-application-model/
