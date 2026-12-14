@@ -1,5 +1,5 @@
-Containerization and Smoke Tests
-I packaged the OCR and Semantic Anchoring modules as separate Docker images so each can run as an API service during AWS deployment. Each image installs its module’s dependencies, runs the API as a non-root user, and includes a /health check to confirm the service has started.
+##Containerization and Smoke Tests
+We packaged the OCR and Semantic Anchoring modules as separate Docker images so each can run as an API service during AWS deployment. Each image installs its module’s dependencies, runs the API as a non-root user, and includes a /health check to confirm the service has started.
 OCR image
 The OCR image includes the libraries needed to render scanned PDFs and run PaddleOCR. It also contains two models: a detection model that locates text and a recognition model that reads it. Each model requires three runtime files. During the build, Docker copies all six files into /opt/ocr-models and checks them against a SHA-256 manifest. The build fails if a file is missing or differs from its expected hash.
 
