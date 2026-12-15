@@ -33,8 +33,6 @@ Meghana | 0 |
 
 ### Divya
 
-### Member 1: Divya
-
 | Section | Words |
 |---|---|
 | Description of Design | ~888 |
