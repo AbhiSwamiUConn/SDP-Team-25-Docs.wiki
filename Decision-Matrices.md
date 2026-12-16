@@ -1,8 +1,8 @@
 ## How to read the matrices
 
-The sponsor's team at TE Connectivity built the original Smart Tooling Changeover Assistant. Team 25 is porting its functions into reusable modules so other applications across the company can use them. For example, a developer can call the optical character recognition (OCR) module to read a bill of materials (BOM) without installing the full assistant.
+The sponsor's team at TE Connectivity built the original Smart Tooling Changeover Assistant. We are porting its functions into reusable modules so other applications across the company can use them. For example, a developer can call the optical character recognition (OCR) module to read a bill of materials (BOM) without installing the full assistant.
 
-Team 25 is responsible for choosing the technologies that support company-wide reuse. **The weights and ratings are proposed estimates.** They give the most influence to the requirements that matter most for each decision, such as preserving cell positions or running the same image on different hosts.
+We are responsible for choosing the technologies that support company-wide reuse. **The weights and ratings are proposed estimates.** They give the most influence to the requirements that matter most for each decision, such as preserving cell positions or running the same image on different hosts.
 
 The comparisons cover the design of the two modules, the tools that run them and the proposed path for remote uploads. The headings distinguish deployed components from proposals. The scores express design priorities. Performance, accuracy and operating costs require separate measurements.
 
