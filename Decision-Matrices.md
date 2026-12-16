@@ -43,7 +43,7 @@ Keeping OCR in place requires the fewest changes to existing behavior. A wrapper
 | Serving HTTP requests (20) | 5 | 5 | 5 |
 | **Estimated total / 500** | **500** | **260** | **260** |
 
-The existing extraction functions and model interfaces are written in Python. A Java or Node.js service could expose the same HTTP routes, but it would need a bridge to the current code or a second implementation. Keeping Python lets the team change how the extractor is called while comparing the same underlying operations. The Docker image uses Python 3.12, which gives developers a specific version to reproduce locally.
+The existing extraction functions and model interfaces are written in Python. A Java or Node.js service could expose the same HTTP routes, but it would need a bridge to the current code or a second implementation. Keeping Python lets us change how the extractor is called while comparing the same underlying operations. The Docker image uses Python 3.12, which gives developers a specific version to reproduce locally.
 
 ## 2. FastAPI service interface · Implemented locally and on EC2
 
@@ -137,9 +137,9 @@ A drawing revision can move a quantity column without changing its title. Matchi
 | Ease of initial setup (25) | 3 | 2 | 5 |
 | **Estimated total / 500** | **450** | **385** | **200** |
 
-Company-wide reuse depends on access that survives a team handoff. A laptop is quick to set up but ties availability to one person. An internal server could stay online and support shared access. Its setup rating assumes the team would need to arrange a host and permissions, while AWS can reuse the tested deployment steps.
+Company-wide reuse depends on access that survives a handoff. A laptop is quick to set up but ties availability to one person. An internal server could stay online and support shared access. Its setup rating assumes we would need to arrange a host and permissions, while AWS can reuse the tested deployment steps.
 
-Amazon Elastic Container Registry (ECR) stores the image and Amazon Elastic Compute Cloud (EC2) runs it. The initial deployment used a personal account. The team later redeployed OCR in a UConn-managed account at the sponsor's request.
+Amazon Elastic Container Registry (ECR) stores the image and Amazon Elastic Compute Cloud (EC2) runs it. The initial deployment used a personal account. We later redeployed OCR in a UConn-managed account at the sponsor's request.
 
 ### 5a. Private Amazon ECR and IAM roles · Used for the EC2 trial
 
@@ -150,7 +150,7 @@ Amazon Elastic Container Registry (ECR) stores the image and Amazon Elastic Comp
 | Low setup effort for the trial (25) | 4 | 3 | 5 |
 | **Estimated total / 500** | **475** | **330** | **270** |
 
-The team needs to know which image ran when a test failed. Both registries can identify that image by its digest, a fingerprint of the image contents. ECR also works with the Identity and Access Management (IAM) role attached to the EC2 instance. The instance can retrieve an image while a separate identity controls publication. A copied archive would need a separate record of its origin and hash.
+We need to know which image ran when a test failed. Both registries can identify that image by its digest, a fingerprint of the image contents. ECR also works with the Identity and Access Management (IAM) role attached to the EC2 instance. The instance can retrieve an image while a separate identity controls publication. A copied archive would need a separate record of its origin and hash.
 
 ### 5b. AWS Systems Manager Session Manager · Used for the EC2 trial
 
@@ -218,7 +218,7 @@ One page can contain several candidate tables, each with its own cells, coordina
 | Low server maintenance (25) | 2 | 5 | 5 |
 | **Estimated total / 500** | **425** | **275** | **390** |
 
-EC2 runs the existing FastAPI image and gave the team direct access to diagnose PaddleOCR's cache permissions. That access matters during the port, though the team must maintain the server. Amazon ECS on Fargate could run the container with less host maintenance and fewer options for inspecting the underlying system. Lambda could process an upload as an event, but that path would require validating the handler, model startup, temporary storage and execution time with representative scans.
+EC2 runs the existing FastAPI image and gave the ability to diagnose PaddleOCR's cache permissions. That access matters during the port, though we must maintain the server. Amazon ECS on Fargate could run the container with less host maintenance and fewer options for inspecting the underlying system. Lambda could process an upload as an event, but that path would require validating the handler, model startup, temporary storage and execution time with representative scans.
 
 **When to reconsider.** EC2 leads Fargate by only 35 points. If the next team can diagnose failures from logs alone, move ten points of weight from debugging access to server maintenance. With weights of 40, 25 and 35, EC2 earns 395 and Fargate earns 410. That change would reverse the recommendation. A useful trial would ask a developer to identify a missing model or unwritable cache from the logs of a test container without opening a shell.
 
@@ -242,7 +242,7 @@ Local disk is simple for one host, but a second worker needs a way to find the s
 | Ease of implementation (25) | 2 | 4 | 5 |
 | **Estimated total / 500** | **425** | **295** | **320** |
 
-One scanned page took about 45 seconds to process during a smoke test. A gateway configured with a 30-second timeout would close the connection before that result was ready. The proposed API would return a job ID and an S3 upload link immediately. The client would fetch the result with that ID once processing finishes. This adds job tracking but lets the first request finish quickly. A direct FastAPI request is simpler, but the client must keep the connection open and the team must configure access controls separately.
+One scanned page took about 45 seconds to process during a smoke test. A gateway configured with a 30-second timeout would close the connection before that result was ready. The proposed API would return a job ID and an S3 upload link immediately. The client would fetch the result with that ID once processing finishes. This adds job tracking but lets the first request finish quickly. A direct FastAPI request is simpler, but the client must keep the connection open and someone must configure access controls separately.
 
 ## 12. AWS SAM · Option for a Lambda deployment
 
@@ -253,4 +253,4 @@ One scanned page took about 45 seconds to process during a smoke test. A gateway
 | Ease of first setup (25) | 3 | 2 | 5 |
 | **Estimated total / 500** | **450** | **355** | **240** |
 
-This comparison assumes the team chooses Lambda. An AWS Serverless Application Model (SAM) template could describe the function and its event sources in version control. SAM expands those definitions into CloudFormation resources. Writing the resources directly gives fine-grained control but requires more configuration. Console setup is quick for a first trial and harder to reproduce in a second account. The current EC2 deployment uses Docker and ECR.
+This comparison assumes we choose Lambda. An AWS Serverless Application Model (SAM) template could describe the function and its event sources in version control. SAM expands those definitions into CloudFormation resources. Writing the resources directly gives fine-grained control but requires more configuration. Console setup is quick for a first trial and harder to reproduce in a second account. The current EC2 deployment uses Docker and ECR.
