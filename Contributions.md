@@ -6,7 +6,7 @@ Word counts include body text only. Headings, tables, code blocks, diagrams, cap
 
 Name | Total words |
 ---|---|
-Abhinav | ~3,558 |
+Abhinav | ~3428 |
 Anderson | ~3030 |
 Divya | ~2773 |
 Kaike | 0 |
