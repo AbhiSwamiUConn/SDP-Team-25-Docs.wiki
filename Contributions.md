@@ -17,12 +17,12 @@ Meghana | 0 |
 
 | Page or section | Body words |
 | --- | ---: |
-| [Decision Matrices](Decision-Matrices) | 1,788 |
-| [CI/CD and Testing](CI-CD-and-Testing) | 1,386 |
+| [Decision Matrices](Decision-Matrices) | 1,780 |
+| [CI/CD and Testing](CI-CD-and-Testing) | 1,383 |
 | [New Knowledge](New-Knowledge#abhinav) · subsection only | 384 |
 | **Total** | **3,558** |
 
-The two technical pages contain **3,174 words** before the individual reflection. This count includes only paragraphs of prose. It excludes headings, tables, lists, images, captions, links, code and standalone numbers. Hyphenated words count once.
+The two technical pages contain **3,163 words** before the individual reflection. This count includes only paragraphs of prose. It excludes headings, tables, lists, images, captions, links, code and standalone numbers. Hyphenated words count once.
 ### Anderson
 
 | Section | Words |
