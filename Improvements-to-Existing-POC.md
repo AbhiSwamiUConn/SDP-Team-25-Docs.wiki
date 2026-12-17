@@ -1,5 +1,3 @@
-# Improvements to Existing POC
-
 ## Overview
 
 The existing Smart Tooling Changeover Assistant (STCA) proof of concept provided the foundation for our team's development throughout the semester.
