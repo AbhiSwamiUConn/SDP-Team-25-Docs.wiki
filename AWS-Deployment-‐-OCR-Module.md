@@ -148,52 +148,15 @@ The container was configured to run the OCR API on port 8000. Binding the host p
 
 We verified that the container was running using `docker ps` and inspected its startup logs using `docker logs`. The logs confirmed that Uvicorn had started and that the application completed its startup process.
 
-## 5. Deployment Verification
+<h2><span>5. Deployment Verification</span></h2><p><span>After deploying the OCR container to EC2, we performed several checks to verify that the service was functioning correctly. Our initial tests focused on container health and PaddleOCR model initialization, followed by a complete document extraction test using the deployed application.</span></p><h3><span>5.1 Container Health and Model Initialization</span></h3><p><span>We first verified the application's health endpoint from the EC2 instance:</span></p><pre><code><span>curl http://127.0.0.1:8000/health</span></code></pre><p><span>The API returned </span><code><span>{"status":"ok"}</span></code><span>, and Docker reported that the container was healthy. This confirmed that the application server was running and accepting requests.</span></p><p><span>However, a successful health check does not guarantee that the OCR models can initialize. We therefore tested the PaddleOCR runtime separately inside the container. During this process, we initially encountered a file-permissions issue involving the PaddlePaddle cache directory. After correcting the directory permissions, both OCR models initialized successfully.</span></p><p><span>This was an important distinction because the application could pass its health check even when a separate component had not been fully validated.</span></p><h3><span>5.2 End-to-End PDF Extraction Test</span></h3><p><span>After confirming model initialization, we performed an end-to-end extraction test using a synthetic scanned PDF containing a small bill of materials table.</span></p><p><span>The document included three columns—Part No, Description, and Qty—and four rows, including the header. We specifically used an image-based PDF without embedded text to ensure that the module would exercise its OCR pipeline rather than relying on native text extraction.</span></p><p><span>To access the deployed API from a local computer, we used AWS Systems Manager port forwarding. This allowed us to open the application's Swagger UI without exposing its API publicly.</span></p><p><span>We submitted the PDF through the </span><code><span>POST /v1/extract</span></code><span> endpoint, selecting page zero and using the default extraction configuration.</span></p><p><span>The request completed successfully and returned HTTP 200 with an overall status of </span><code><span>ok</span></code><span>.</span></p>
+Metric | Result
+-- | --
+Document | Synthetic scanned PDF
+Pages processed | 1
+Extraction route | OCR
+HTTP status | 200
+Recognized text values | 12 of 12
+Layout candidates | 3
+Total processing time | Approximately 66.8 seconds
 
-After starting the OCR container, we needed to confirm that the application was accessible and functioning.
-
-We first tested the health endpoint:
-
-```bash
-curl http://127.0.0.1:8000/health
-```
-
-The endpoint returned:
-
-```json
-{"status":"ok"}
-```
-
-Docker also reported that the container was healthy. These results confirmed that the API could start successfully and respond to HTTP requests within the AWS environment.
-
-However, this test only verified the application server. It did not confirm that the PaddleOCR detection and recognition models were able to initialize.
-
-To check the OCR runtime separately, we executed a Python command inside the container that created the OCR engine and initialized its models.
-
-The first attempt failed with a permission error involving `/home/ocr/.cache/paddle`. The container runs as a non-root user, and PaddlePaddle attempted to create a cache directory that the user did not have permission to access.
-
-We resolved the immediate issue by creating the required directory and assigning ownership to the OCR user:
-
-```bash
-sudo docker exec -u 0 team25-ocr sh -c \
-  'mkdir -p /home/ocr/.cache/paddle && \
-   chown -R 10001:10001 /home/ocr/.cache'
-```
-
-After applying this correction, the PaddleOCR models initialized successfully.
-
-This demonstrated that the module's OCR dependencies and model files could load within our AWS deployment. However, actual PDF extraction was not tested on EC2 during this deployment session, so the results should not be interpreted as proof of extraction accuracy.
-
-## 6. Lessons Learned and Future Deployment Work
-
-This deployment helped us understand the difference between running an application locally and preparing it for a cloud environment.
-
-One important lesson was that successful container startup does not necessarily mean every application component is functional. Although the OCR API initially passed its health check, the model initialization test revealed an additional file-permissions problem.
-
-We also learned the importance of separating infrastructure testing from application testing. Using a basic Nginx container first helped confirm that our ECR and EC2 configuration was correct before introducing the additional complexity of the OCR runtime.
-
-The cache-permissions issue also demonstrated why changes made manually inside a running container should be incorporated into the Dockerfile. Otherwise, the same problem can return when the container is recreated. We updated the local Dockerfile to address this issue, but rebuilding and deploying the corrected image remained a follow-up task.
-
-Moving forward, our deployment work should be reproduced in the UConn-managed AWS environment preferred by our sponsor. Additional steps include validating PDF extraction using approved test documents, confirming that all required model files are included in the deployment, and improving the process for rebuilding and releasing updated images.
-
-The initial deployment established that the standalone OCR module could be stored in ECR, run on EC2, and initialize its OCR models. Future testing will determine whether the deployed module produces accurate extraction results and can reliably support integration with Semantic Anchor.
+<h3><span>5.3 Extraction Results and Limitations</span></h3><p><span>The module recognized all twelve expected text values and generated three possible interpretations of the document's table layout.</span></p><p><span>Two extraction strategies, </span><code><span>line_morphology</span></code><span> and </span><code><span>borderless_whitespace</span></code><span>, correctly reconstructed the original four-row, three-column table.</span></p><p><span>However, the highest-ranked candidate, generated using </span><code><span>bordered_contours</span></code><span>, incorrectly interpreted the table's orientation. Although the text recognition was successful, the layout selection process favored a candidate that did not preserve the original row and column organization.</span></p><p><span>This distinction is important because accurate text recognition alone does not guarantee that a bill of materials will be interpreted correctly. The relationships between part numbers, descriptions, and quantities must also remain intact.</span></p><p><span>The test demonstrated that our standalone OCR module could successfully process an image-based document and return structured extraction results from AWS. However, this was a controlled synthetic test rather than a comprehensive evaluation of real manufacturing documents. Additional testing is necessary to determine how reliably the module handles different BOM layouts, complex tables, and lower-quality scans.</span></p><h2><span>6. Lessons Learned and Future Deployment Work</span></h2><p><span>This deployment provided practical experience with moving a containerized application from local development into a cloud environment.</span></p><p><span>One of the most important lessons was the need to validate individual application components rather than relying exclusively on container health checks. Our initial PaddleOCR cache-permissions issue demonstrated that a running container does not necessarily indicate that all of its dependencies are functioning correctly.</span></p><p><span>We also learned the value of testing infrastructure separately from application functionality. Verifying ECR authentication, image retrieval, and Docker execution before testing OCR helped isolate deployment problems from application-specific problems.</span></p><p><span>The end-to-end extraction test reinforced another important consideration: evaluating OCR requires examining both text recognition and document structure. Although all expected values were recognized, the highest-ranked candidate did not preserve the correct table orientation. This provides a specific issue to investigate when improving the extraction pipeline.</span></p><p><span>Next semester, our deployment efforts will focus on releasing updated OCR versions, deploying the Semantic Anchoring module, and testing communication between the two services. We also plan to evaluate performance and reliability across more representative BOM documents.</span></p><p><span>The goal is to move from independently functioning modules toward a repeatable deployment process and a complete extraction workflow that can eventually be integrated with the larger application.</span></p>
