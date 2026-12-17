@@ -9,12 +9,14 @@ Several pieces of the OCR module are still open for the end of the semester and 
 - **Performance.** By default every layout hypothesis is recognized, so an OCR page can be read up to three times. Measuring the accuracy cost of recognizing only the top candidate could cut processing time significantly. Figuring out a definite strategy for this is something we will look into.
 - **Evaluate Textract** behind the existing engine interface and compare its accuracy and cost with PaddleOCR.
 
-## Cloud Deployment and Future Improvements — Kaike Neves
+### Cloud Deployment and Module Integration — Kaike Neves
 
-One of our next steps is transitioning the OCR module to a UConn-managed AWS environment, as preferred by our sponsor. Although we successfully deployed the container to EC2 using a personal AWS account as an initial proof of concept, future deployment work should take place in an approved environment that the team can manage and continue using next semester.
+During the second semester, I plan to continue developing our AWS deployment environment and supporting the integration of the OCR and Semantic Anchoring modules.
 
-Another important goal is making the deployment process more consistent and reproducible. During our initial deployment, we encountered issues involving AWS authentication, Docker build contexts, and file permissions required by PaddleOCR. These experiences demonstrated the importance of maintaining clear deployment instructions and ensuring that configuration changes are incorporated into the Docker image rather than applied manually to running containers.
+My first priority will be rebuilding and deploying the OCR container with the latest improvements developed by the team. After deployment, I plan to repeat our existing synthetic tests and compare the results with the original version, particularly regarding extraction accuracy, table orientation, and processing performance.
 
-Moving forward, we plan to improve the deployment workflow by automating image builds and releases through CI/CD, establishing the necessary cloud infrastructure in the UConn AWS account, and configuring communication between OCR and Semantic Anchor once integration is ready. We also intend to improve monitoring and logging to make deployment issues easier to identify and troubleshoot.
+Another major priority will be deploying the completed Semantic Anchoring module to AWS. The module has already been containerized and exposes a separate REST API, allowing it to operate independently from OCR. Once deployed, we plan to verify its API endpoints and test its ability to interpret structured OCR output.
 
-These improvements will help ensure that the modules can be reliably deployed, maintained, and expanded as the project continues into the spring semester.
+The next step will be connecting the two services into a single workflow. OCR will extract table content from incoming documents, and Semantic Anchoring will identify the meaning of each column, such as part numbers, descriptions, and quantities. This will allow us to evaluate not only whether text is extracted correctly, but also whether the resulting data can be interpreted consistently.
+
+We also plan to improve deployment repeatability and expand testing with additional BOM formats. These improvements should make it easier to identify problems, compare module versions, and prepare the system for integration into TE Connectivity's larger application.
