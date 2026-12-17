@@ -50,15 +50,15 @@ I had previous experience with using and deploying to AWS, but I learned many sp
 
 ## Kaike
 
-Throughout this semester, I gained experience with several technologies and development practices while working on the modularization of TE Connectivity's existing proof-of-concept application. My responsibilities included researching stateless services, contributing to module planning and documentation, working with Docker, and deploying and testing the OCR module on AWS. Much of this knowledge came from hands-on development, troubleshooting errors, researching technical documentation, and communicating with teammates and our sponsor.
+Throughout this semester, I gained experience with several technologies and development practices while working on the modularization of TE Connectivity's existing proof-of-concept application. My responsibilities included researching stateless services, contributing to module planning and documentation, working with Docker, and deploying and testing the OCR module on AWS. Much of this knowledge came from hands-on development, troubleshooting technical issues, researching documentation, and communicating with my teammates and our sponsor.
 
 ### Docker and Containerization
 
-One of the most important skills I developed was working with Docker containers in a more complex application environment. Although I had some familiarity with Docker, this project provided practical experience working with containerized services that depend on machine-learning libraries and OCR models.
+One of the most important skills I developed was working with Docker in a more complex application environment. Although I had some familiarity with Docker, this project gave me more practical experience working with containerized services that depend on machine-learning libraries and OCR models.
 
 I gained a better understanding of how Dockerfiles define runtime environments, how images differ from running containers, and why processor architecture matters when deploying applications across different systems. I also learned how OCR model files are packaged into images and how file permissions can affect applications running under non-root users.
 
-While working with the team's OCR container, I became more familiar with Docker commands for inspecting images, managing running containers, and examining application logs. These tools were particularly useful when troubleshooting errors and verifying that the module could operate independently of the original application.
+While working with our team's OCR container, I became more familiar with Docker commands for inspecting images, managing running containers, and examining application logs. These tools were particularly useful when troubleshooting errors and verifying that the module could operate independently of the original application.
 
 **Helpful resource:** [Docker Documentation — Building Images](https://docs.docker.com/get-started/docker-concepts/building-images/)
 
@@ -70,7 +70,7 @@ I learned how Amazon Elastic Container Registry stores Docker images and how EC2
 
 A particularly useful part of this process was learning to distinguish infrastructure problems from application problems. We first tested the AWS environment with a basic Nginx container before deploying the more complex OCR application. This helped confirm that image storage, authentication, and deployment were functioning before introducing additional dependencies.
 
-I also learned how to use AWS Systems Manager Session Manager to access an EC2 instance without opening SSH ports. Later, I used Session Manager port forwarding to securely access the deployed OCR module's FastAPI Swagger interface from my local computer. This allowed me to interact with the application through a browser while keeping the API inaccessible to the public internet.
+I also learned how to use AWS Systems Manager Session Manager to access an EC2 instance without opening SSH ports. Later, I used Session Manager port forwarding to securely access the deployed OCR module's FastAPI Swagger interface from my local computer. This allowed me to interact with the application through a browser without making the API publicly accessible.
 
 **Helpful resources:** [Amazon ECR — Pushing Docker Images](https://docs.aws.amazon.com/AmazonECR/latest/userguide/docker-push-ecr-image.html) and [AWS Systems Manager Session Manager](https://docs.aws.amazon.com/systems-manager/latest/userguide/session-manager.html)
 
@@ -80,15 +80,9 @@ This project also helped me develop a better understanding of software troublesh
 
 Resolving this problem taught me why simply starting an application is not enough to confirm that all its functionality works. Different components need to be verified individually, especially when an application depends on machine-learning models and external libraries.
 
-After resolving the initialization issue, I performed an end-to-end extraction test using a synthetic scanned PDF. Through the Swagger interface, I submitted the document to our AWS-hosted OCR API and received a successful response.
+I also gained experience testing an application after deployment rather than assuming that successful container startup meant the service was fully functional. By submitting a sample document through the API, I was able to verify the extraction workflow and identify areas where further improvements were needed.
 
-The module recognized all twelve expected text values and generated three possible table layouts. However, the highest-ranked candidate organized the table incorrectly, even though two alternative candidates preserved the correct structure.
-
-This experience taught me an important lesson about evaluating OCR systems: recognizing text accurately does not necessarily mean that the document has been interpreted correctly. For our project, preserving the relationship between part numbers, descriptions, and quantities is just as important as recognizing the individual values.
-
-I also learned to investigate performance alongside functionality. Our test required approximately 67 seconds to complete, demonstrating that processing time will be another important consideration as we expand testing.
-
-Overall, these experiences reinforced the importance of validating applications at multiple levels, documenting errors and their solutions, and using actual test results to identify improvements rather than relying only on successful startup or API responses.
+Overall, these experiences reinforced the importance of testing applications at multiple levels, documenting errors and their solutions, and using actual results to guide further development.
 
 ### Modular Service Design and Integration Planning
 
@@ -98,7 +92,9 @@ When our project shifted toward modularizing the original POC, I researched stat
 
 This helped me better understand why consistent API contracts and structured JSON responses matter when different components are developed independently. For example, the OCR module produces extraction results that the Semantic Anchoring module can later use to identify the meaning of different table columns.
 
-Although we have not yet completed their AWS integration, researching and planning this workflow helped me understand how modular architecture can make applications easier to test, deploy, update, and maintain.
+I also learned how modular design affects deployment and testing. By separating components, individual modules can be tested, updated, and deployed without requiring the entire application to run. However, this approach also introduces challenges involving compatibility, configuration, and communication between services.
+
+Although we have not yet completed the integration of our modules on AWS, researching and planning this workflow helped me better understand the advantages and challenges of modular software architecture.
 
 **Helpful resources:** [FastAPI Documentation](https://fastapi.tiangolo.com/) and [AWS — What Are Microservices?](https://aws.amazon.com/microservices/)
 
