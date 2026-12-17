@@ -46,10 +46,11 @@ The two technical pages contain **3,163 words** before the individual reflection
 
 | Section | Words |
 |---|---|
-| [Section title] | 0 |
-| [Section title] | 0 |
-| New Knowledge | 0 |
-| **Total** | **0** |
+| Getting Started | ~1,150 |
+| AWS Deployment -- OCR Module | ~1,050 |
+| New Knowledge | ~650 |
+| Future Work | ~230 |
+| **Total** | **~3,080** |
 
 ### Meghana
 
