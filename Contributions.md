@@ -9,7 +9,7 @@ Name | Total words |
 Abhinav | ~3428 |
 Anderson | ~3030 |
 Divya | ~2773 |
-Kaike | 0 |
+Kaike | ~3080 |
 Meghana | ~3040 |
 
 ## Members
