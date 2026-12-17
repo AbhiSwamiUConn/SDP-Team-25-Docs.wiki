@@ -9,7 +9,7 @@ Name | Total words |
 Abhinav | ~3428 |
 Anderson | ~3030 |
 Divya | ~2773 |
-Kaike | ~3080 |
+Kaike | ~3500 |
 Meghana | ~3040 |
 
 ## Members
@@ -56,7 +56,7 @@ The two technical pages contain **3,163 words** before the individual reflection
 
 | Section | Words |
 |---|---|
-| Improvements to Existing POC | ~1317 |
-| Evaluation of Solution | ~1414 |
+| Improvements to Existing POC | ~1789 |
+| Evaluation of Solution | ~1500 |
 | New Knowledge | ~309 |
-| **Total** | **~3040** |
+| **Total** | **~3598** |
