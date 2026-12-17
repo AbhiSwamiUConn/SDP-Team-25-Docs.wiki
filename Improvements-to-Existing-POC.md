@@ -1,247 +1,273 @@
+# Improvements to Existing POC
+
 ## Overview
 
-During our work on the Smart Tooling Changeover Assistant (STCA), we identified several problems in the original proof-of-concept application.
+The existing Smart Tooling Changeover Assistant (STCA) proof of concept provided the foundation for our team's development throughout the semester.
 
-The application was designed to extract bill of materials (BOM) information from PDF drawings. However, different drawings often use different table layouts, part number formats, and annotations.
+The application extracts bill of materials (BOM) information from PDF drawings and helps technicians compare different production configurations. Engineering drawings can vary in their table layouts, part number formats and annotations.
 
-The original code contained assumptions that worked for some documents but caused errors with others.
+Our work focused on extending the existing functionality to support a wider range of drawing formats. We also explored ways to improve extraction consistency, data validation and the user review process.
 
-We improved the existing extraction and comparison logic to make the application more flexible, preserve important information, and reduce incorrect results.
-
-The changes described below were made in the `psai_app_TEST` version of the original application. They should not be confused with the separate standalone OCR module developed by our team.
+The enhancements described below were implemented in the `psai_app_TEST` version of the application. This provided a separate environment for development and testing while preserving the original reference application. These enhancements are separate from the standalone OCR and semantic anchoring modules developed by our team.
 
 ## 1. Improving Part Number Recognition
 
-### Problem with the original code
+### Background
 
-The original code used strict patterns to identify production and component part numbers.
+Production and component part numbers are important identifiers used throughout the application.
 
-These patterns did not always recognize valid identifiers containing prefixes, letters, or additional annotations.
+Engineering drawings may contain different numbering formats, including prefixes, letters and additional annotations. Some drawings also contain revision markers beside part numbers.
 
-For example, a part number might appear with a revision letter beside it. If the application treated the revision as part of the identifier, it could store an incorrect value.
+Supporting these variations is important because complete part numbers are used during component identification and production configuration comparison.
 
-The application could also reject valid numbers that did not follow its expected format.
+### Enhancements Implemented
 
-### Changes made
+We extended the existing recognition rules to support additional part number formats, including identifiers such as `1-480306-1`, `A123456-1`, and `PN12345`.
 
-We expanded the recognition rules to support additional part number formats, including identifiers such as `1-480306-1`, `A123456-1`, and `PN12345`.
+We also refined the process of separating revision markers from actual part numbers.
 
-We also improved how the code separates revision markers from actual part numbers.
+Additional checks were introduced to recover production numbers from drawing titles and partially recognized headers.
 
-Additional checks help recover production numbers from drawing titles and partially recognized headers.
+We included further checks to distinguish repeated drawing callouts from production part numbers.
 
-At the same time, we added safeguards to reduce the chance of confusing repeated drawing callouts with production part numbers.
+### Benefits
 
-### Why this helps
-
-The application no longer depends on one narrow numbering format. It can recognize more valid identifiers while preserving the complete part number needed for later comparison.
+These enhancements allow the application to support a wider range of part number formats while preserving the complete identifiers required for later stages of the comparison process.
 
 ## 2. Improving Quantity Column Mapping
 
-### Problem with the original code
+### Background
 
-The original code relied partly on recognized production headers to identify quantity columns.
+BOM drawings may contain several production configurations. Each configuration can have a different quantity associated with the same component.
 
-If a header was missing or unreadable, the application could lose track of a column or incorrectly associate its quantities with another production configuration.
+The existing application uses production headers as part of its quantity mapping process. Some drawing formats may contain headers that are partially visible or difficult to recognize.
 
-This was especially problematic in drawings containing several production configurations.
+These variations provided an opportunity to extend the existing mapping functionality.
 
-### Changes made
+### Enhancements Implemented
 
-We improved the position-based mapping logic so the application can detect physical quantity columns independently of their recognized names.
+We expanded the position-based mapping logic to identify physical quantity columns independently of their recognized production names.
 
-The code uses the locations of column headers and quantity values to determine which information belongs together.
+The application uses the locations of column headers and quantity values to determine which information belongs together.
 
-We also preserved unnamed columns instead of automatically removing them.
+We also introduced support for preserving unnamed quantity columns so their information remains available during review.
 
-Additional changes improved the handling of rotated layouts and quantity columns that do not appear in the expected position.
+Additional enhancements support rotated layouts and quantity columns appearing in different positions within a table.
 
-### Why this helps
+### Benefits
 
-Even when the application cannot recognize a production header, it can preserve the corresponding quantity column for review.
+The application can retain quantity information even when a production header requires further identification.
 
-This reduces the risk of silently assigning quantities to the wrong production configuration.
+Preserving physical column alignment helps maintain the relationship between quantities and their corresponding production configurations. Users can review unresolved columns before continuing with the comparison.
 
 ## 3. Improving Obsolete Product Detection
 
-### Problem with the original code
+### Background
 
-Some drawings mark production configurations as obsolete.
+Engineering drawings may contain production configurations that are no longer active.
 
-However, the word "OBSOLETE" may appear directly beside a product number or somewhere else on the page with a connecting line.
+These configurations can be identified through obsolete annotations. Such annotations may appear directly beside a production number or elsewhere on the drawing with a connecting line.
 
-The original code did not always connect these annotations to the correct production configurations.
+Supporting these different annotation styles helps determine which configurations should be included in active changeover comparisons.
 
-### Changes made
+### Enhancements Implemented
 
-We added separate tracking for production status and improved the detection of obsolete annotations.
+We introduced separate tracking for production configuration status and extended the recognition of obsolete annotations.
 
-The updated logic checks for inline labels and connecting lines that point toward product identifiers.
+The updated logic checks both inline labels and connecting lines associated with production identifiers.
 
-We also updated the backend so confirmed obsolete configurations are excluded from active changeover data.
+We also extended the backend functionality to exclude confirmed obsolete configurations from active changeover data.
 
-When an annotation is unclear, the application keeps the status unresolved for manual review.
+When an annotation requires further clarification, its status remains unresolved for manual review.
 
-### Why this helps
+### Benefits
 
-The application can distinguish active and obsolete configurations more reliably without automatically making decisions when the drawing is ambiguous.
+These enhancements provide additional support for distinguishing active and obsolete production configurations.
+
+They also allow users to review uncertain annotations before deciding whether a configuration should be included in the comparison.
 
 ## 4. Improving Component Table Extraction
 
-### Problem with the original code
+### Background
 
-The original application relied heavily on detecting table borders using image-processing techniques.
+The existing application uses image-processing techniques to identify table borders and extract component information.
 
-This worked for some drawings, but thin or incomplete borders could cause rows to be split incorrectly.
+Engineering drawings can contain tables with different border styles. Some documents have thin or incomplete lines, while others contain selectable text that provides useful positional information.
 
-As a result, the application sometimes extracted quantities without their corresponding component numbers.
+These variations offer opportunities to use additional extraction methods alongside the existing approach.
 
-### Changes made
+### Enhancements Implemented
 
-We added an alternative extraction method using text positions from the PDF.
+We introduced an alternative extraction method that uses the positions of text within a PDF.
 
-Instead of relying only on table borders, the application can group nearby text into rows and columns based on its location.
+This method groups nearby text into rows and columns based on its location. It complements the existing table-border detection process.
 
-We also improved row grouping and validation to avoid accepting incomplete rows containing only quantities.
+We also extended row grouping and validation to ensure that extracted quantities are associated with their corresponding component identifiers.
 
-The updated logic supports tables with optional item numbers or descriptions.
+The updated logic supports tables containing optional item numbers and component descriptions.
 
-### Why this helps
+### Benefits
 
-The application has another way to recover component information when table-border detection is unreliable.
+The additional extraction method provides greater flexibility when processing different table formats.
 
-This is particularly useful for PDFs containing selectable text but poorly defined table lines.
+It is particularly useful for documents containing selectable text and less clearly defined table borders. The application can use available positional information to recover structured component data.
 
-## 5. Handling Missing Descriptions Correctly
+## 5. Supporting Optional Component Descriptions
 
-### Problem with the original code
+### Background
 
-Some BOM drawings contain component part numbers and quantities but no descriptions.
+BOM drawings can differ in the amount of information they provide about each component.
 
-The original application could generate placeholder descriptions even though they were not present in the PDF.
+Some documents contain part numbers and quantities without including component descriptions. These records can still provide the information required for production configuration comparisons.
 
-This created a problem because users might assume those descriptions came from the original document.
+We explored how the application could support these variations while preserving the information available in the source document.
 
-### Changes made
+### Enhancements Implemented
 
-We removed generated placeholder descriptions and updated the validation rules to accept valid component rows without a description.
+We updated the handling of optional descriptions so valid component records can be accepted without a description.
 
-When the original PDF does not provide a description, the field remains blank.
+When a description is unavailable in the PDF, the corresponding field remains blank rather than containing a generated placeholder.
 
-We also updated the review and import logic so missing descriptions do not automatically invalidate otherwise complete component records.
+We also extended the review and import validation logic to support otherwise complete component records with optional descriptions.
 
-### Why this helps
+### Benefits
 
-The application preserves the original document's information without inventing missing values.
+This approach maintains consistency between the extracted data and the original engineering drawing.
+
+Users can distinguish information provided by the source document from information that is unavailable. Valid component records remain available for further processing.
 
 ## 6. Improving Quantity Validation
 
-### Problem with the original code
+### Background
 
-Some quantity values could be converted into integers without checking whether their original values were valid.
+Component quantities are essential to determining the differences between production configurations.
 
-For example, a fractional quantity could be silently changed into a whole number.
+Quantity values may appear in several formats within engineering drawings and imported spreadsheets. These include whole numbers, decimal representations of whole numbers and simple numerical expressions.
 
-The application also needed consistent validation across different import methods.
+Consistent validation across these formats is important for maintaining accurate comparison data.
 
-### Changes made
+### Enhancements Implemented
 
-We updated quantity validation in the extraction, CSV import, Excel import, backend, and review interface.
+We extended quantity validation across PDF extraction, CSV import, Excel import, the backend and the review interface.
 
-The updated rules accept valid whole-number quantities, including values such as `2.0` and expressions such as `24+6`.
+The updated rules support valid whole-number quantities, including representations such as `2.0` and expressions such as `24+6`.
 
-Nonzero fractional quantities such as `1.9` are rejected instead of being silently changed.
+Values containing nonzero fractional quantities, such as `1.9`, are rejected rather than converted into whole numbers.
 
-### Why this helps
+### Benefits
 
-Quantity values remain consistent across the application, reducing the chance of incorrect information reaching the comparison stage.
+These enhancements provide consistent quantity validation across the different ways information enters the application.
 
-## 7. Improving Image Processing
+They also help maintain the accuracy of component quantities used during production configuration comparisons.
 
-### Problem with the original code
+## 7. Improving Image Processing and Label Recovery
 
-Some PDF drawings contain faint borders, low-contrast text, or small labels.
+### Background
 
-These features can be difficult to detect when the document is converted into an image for processing.
+The visual quality of engineering drawings can vary depending on their format and resolution.
 
-### Changes made
+Some documents contain faint table borders, small labels or areas with limited contrast. These characteristics can influence the recognition of text and table structures.
 
-We improved image preprocessing by adding contrast normalization and using multiple thresholding methods.
+The existing OCR engine provides a foundation for processing these documents. Additional preprocessing and focused recovery methods can extend its capabilities.
 
-We also improved checks for blank cells and added higher-resolution OCR retries for difficult product labels.
+### Enhancements Implemented
 
-The updated logic reduces confidence when information is inferred rather than clearly recognized.
+We extended the image preprocessing functionality by introducing contrast normalization and additional thresholding methods.
 
-### Why this helps
+We also refined blank-cell detection to help distinguish empty cells from cells containing difficult-to-recognize text.
 
-The application has additional ways to process difficult images while making uncertain results easier to identify.
+The existing rendering resolutions were retained. We improved focused OCR recovery so difficult production labels could receive additional processing at a higher resolution.
+
+When a label cannot be identified confidently, the information remains available for manual review.
+
+### Benefits
+
+These enhancements provide additional methods for processing drawings with different visual characteristics.
+
+Focused recovery also helps limit unnecessary processing of the entire document. Uncertain information remains visible to users instead of being automatically assigned a value.
 
 ## 8. Improving Component Matching and Duplicate Handling
 
-### Problem with the original code
+### Background
 
-The same component can appear in multiple production configurations, sometimes with different item numbers.
+The same physical component may appear in several production configurations with different item numbers.
 
-If the comparison relies too heavily on item numbers or descriptions, it may fail to recognize that two rows represent the same physical component.
+Engineering drawings may also contain repeated pages or component records. Correctly identifying the relationship between these records is important when determining which components are shared between configurations.
 
-Repeated pages and duplicate rows can also create incorrect comparison results.
+The complete component part number provides a useful identifier for this process.
 
-### Changes made
+### Enhancements Implemented
 
-We improved the comparison logic to prioritize complete component part numbers, including their prefixes.
+We extended the existing comparison logic to prioritize complete component part numbers, including their prefixes.
 
-We also added checks for duplicate rows, repeated pages, and conflicting component information.
+Additional checks were introduced for duplicate rows, repeated pages and conflicting component information.
 
-These checks help distinguish genuinely different components from repeated records.
+These checks help distinguish repeated records from components that have different identifiers or characteristics.
 
-### Why this helps
+### Benefits
 
-The comparison process can identify shared components more consistently and detect differences between production configurations.
+The enhanced matching process supports more consistent identification of shared components across production configurations.
+
+It also provides additional support for handling repeated information while preserving meaningful differences between components.
 
 ## 9. Improving the Review Interface
 
-### Problem with the original code
+### Background
 
-The review interface sometimes displayed repeated production configurations separately or made it difficult to locate the corresponding information in the original PDF.
+The existing review interface allows users to inspect extracted information before continuing with the changeover comparison.
 
-This could make manual verification confusing.
+Documents containing multiple pages or repeated production configurations can benefit from additional organization within the interface.
 
-### Changes made
+Providing a clear connection between extracted values and their locations in the source drawing also supports the verification process.
 
-We updated the interface to group repeated production numbers, hide confirmed exclusions, and display clearer counts.
+### Enhancements Implemented
 
-We also improved the Locate feature so it uses complete identifiers and page-specific source positions.
+We extended the interface to group repeated production numbers across pages, hide confirmed exclusions and display clearer counts.
 
-Edits and removals were updated to remain consistent with the displayed data.
+We also refined the existing Locate feature to use complete identifiers and page-specific source positions.
 
-### Why this helps
+The handling of edits and removals was updated to maintain consistency between the displayed information and the underlying data.
 
-Users can review extracted information more easily and check uncertain values against the original drawing before accepting them.
+Unresolved columns and uncertain values remain available for users to inspect before confirming the extracted BOM information.
 
-## 10. Adding Regression Tests and Safer Changes
+### Benefits
 
-### Problem with the original development process
+These enhancements make it easier for users to navigate extracted information and verify values against the original drawing.
 
-The extraction process contains several connected stages. Changing one stage can affect another, even when the original problem appears to be fixed.
+They also support the existing manual review process by providing a clearer presentation of production configurations and their associated components.
 
-Without regression tests, these side effects may not be noticed immediately.
+## 10. Adding Regression Tests and Supporting Future Development
 
-### Changes made
+### Background
 
-We added automated tests for quantity mapping, component identity, duplicate handling, validation, and review behavior.
+The STCA application contains several connected stages that contribute to the extraction and comparison process.
 
-We also documented the latest hardening changes and included a restoration procedure for that group of updates.
+As new capabilities are introduced, it is important to ensure that existing functionality continues to operate as expected.
 
-### Why this helps
+Regression testing provides a way to evaluate the behavior of individual features after development changes.
 
-Future changes can be checked against known behaviors, and documented changes are easier to review or reverse when necessary.
+### Enhancements Implemented
+
+We introduced additional automated tests covering quantity mapping, component identity, duplicate handling, validation and review behavior.
+
+These tests were used alongside document-based testing to evaluate the enhancements made throughout the semester.
+
+We also documented the latest development changes and included a restoration procedure for the associated updates.
+
+### Benefits
+
+The additional tests provide a reference for evaluating future changes to the application.
+
+Documenting the enhancements also supports maintainability and helps future developers understand and build upon the work completed during this semester.
 
 ## Conclusion
 
-The improvements focused on making the original STCA application more reliable when processing different BOM formats.
+The existing STCA proof of concept provided a valuable starting point for our team's development.
 
-The main changes involved flexible part number recognition, better quantity mapping, alternative text extraction, stronger validation, and improved component comparison.
+Our enhancements focused on extending its capabilities to support a wider range of BOM drawing formats. The main areas included part number recognition, quantity mapping, alternative extraction methods, image processing, data validation and component comparison.
 
-Rather than assuming every PDF follows the same layout, the updated application can preserve uncertain information and provide more opportunities for manual review.
+We also extended the existing review functionality to help users verify extracted information and manage cases that require further clarification.
 
-These improvements also provide useful information for future work on the semantic anchoring module, where extracted text must be interpreted and organized into meaningful BOM data.
+The knowledge gained through these enhancements provides useful guidance for the development of reusable modules, particularly the semantic anchoring module, where extracted text must be organized into meaningful BOM information.
+
+This work contributes to the continued development of the STCA application while building upon the functionality established in the original proof of concept.
